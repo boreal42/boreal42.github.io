@@ -12,23 +12,30 @@
     const apercu = zone.querySelector(".apercu");
     const bouton = zone.querySelector(".telecharger-donnees");
     const nomFichier = source.dataset.fichier || "donnees.csv";
-    let demande = 0, csvCourant = null, equipeCourante = null;
+    let demande = 0, csvCourant = null, equipeCourante = null, equipeDemandee = null;
 
     async function generer() {
       const chiffres = champ.value.replace(/\D/g, "");
+      // Même numéro que la génération en cours ou déjà faite : rien à refaire. Sinon « change », déclenché quand
+      // le champ perd le focus (en cliquant sur le bouton, par exemple), relançait la génération et vidait les
+      // données juste avant que le clic n'arrive.
+      if (chiffres && Number(chiffres) === equipeDemandee) return;
       const num = ++demande;
       csvCourant = null;
       bouton.hidden = true;
       if (!chiffres || Number(chiffres) < 1 || Number(chiffres) > 999) {
+        equipeDemandee = null;
         etat.textContent = "Entrez votre numéro d'équipe (donné par le formateur) : vos données seront générées à partir de lui.";
         apercu.hidden = true;
         return;
       }
+      equipeDemandee = Number(chiffres);
       etat.textContent = "Génération de vos données…";
       const r = await window.Cours.executerPy(source.textContent + `\n_csv = generer(${Number(chiffres)})`, null, null, ["_csv"]);
       if (num !== demande) return;          // une saisie plus récente a pris le relais
       const csv = r.valeurs && r.valeurs._csv;
       if (r.erreur || typeof csv !== "string") {
+        equipeDemandee = null;              // un nouvel essai reste possible
         etat.textContent = "Impossible de générer vos données : avertissez le formateur.";
         return;
       }
