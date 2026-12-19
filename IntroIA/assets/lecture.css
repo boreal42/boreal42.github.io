@@ -227,3 +227,5 @@ details.reponse p,details.reponse li{margin:.3rem 0}
 .proba.max i{opacity:1}
 .proba small{color:var(--muted);text-align:right}
 .etat-modele,.bilan-dessin{color:var(--muted);font-size:.92rem}
+/* Un élément caché le reste, même quand sa classe fixe display (.btn{display:inline-flex}) : comme sur l'accueil. */
+[hidden]{display:none !important}
